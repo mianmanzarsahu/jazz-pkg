@@ -1,0 +1,28 @@
+// server.js
+const express = require('express');
+const fetch = require('node-fetch');
+const cors = require('cors');
+
+const app = express();
+app.use(express.json());
+app.use(cors());
+
+app.post('/activate', async (req, res) => {
+  const { number, package } = req.body;
+
+  try {
+    const response = await fetch('https://oopk.online/14august/activate.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: `number=${encodeURIComponent(number)}&package=${encodeURIComponent(package)}`
+    });
+
+    const text = await response.text();
+    res.send(text);
+  } catch (err) {
+    res.status(500).send('Error connecting to backend site');
+  }
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
